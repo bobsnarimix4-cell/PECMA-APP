@@ -1,0 +1,1231 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PCIMA — Classification Nutritionnelle</title>
+<meta name="theme-color" content="#1a7a4a">
+<meta name="description" content="Classification nutritionnelle PCIMA — Enfants 0-59 mois — OMS 2006">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="PCIMA">
+<link rel="manifest" id="manifestLink">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--green:#1a7a4a;--green-light:#e8f5ee;--green-mid:#2d9e63;--orange:#e07b1a;--orange-light:#fef3e2;--red:#c0392b;--red-light:#fdecea;--yellow:#d4ac0d;--yellow-light:#fefae3;--blue:#1a5f8a;--blue-light:#e8f2fb;--purple:#6c3483;--purple-light:#f4ecf7;--gray:#5d6d7e;--gray-light:#f0f3f5;--dark:#1c2833;--border:#dce1e7;--shadow:0 2px 8px rgba(0,0,0,.10);--radius:10px;--bg:#f0f3f5;--card:#ffffff;--text:#1c2833;--input-bg:#fafbfc}
+[data-theme="dark"]{--green:#2ecc88;--green-light:#0d2b1e;--green-mid:#27ae73;--orange:#f0932b;--orange-light:#2b1a07;--red:#e74c3c;--red-light:#2b0d0a;--yellow:#f6c90e;--yellow-light:#2a2004;--blue:#5dade2;--blue-light:#0d1e2b;--purple:#af7ac5;--purple-light:#1e0d2b;--gray:#a0aab4;--gray-light:#1e2630;--dark:#ecf0f1;--border:#2e3a47;--shadow:0 2px 8px rgba(0,0,0,.4);--bg:#0f1923;--card:#1a2535;--text:#ecf0f1;--input-bg:#232f3e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.5;transition:background .3s,color .3s}
+header{background:linear-gradient(135deg,var(--green),var(--green-mid));color:#fff;padding:14px 16px 10px;text-align:center;position:relative}
+header h1{font-size:1.18rem;font-weight:700}
+header p{font-size:0.76rem;opacity:.85;margin-top:2px}
+header .author{font-size:0.7rem;opacity:.72;margin-top:5px;font-style:italic}
+.dark-toggle{position:absolute;top:12px;right:12px;background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:20px;padding:5px 10px;font-size:0.78rem;cursor:pointer;font-weight:700;transition:background .2s}
+.dark-toggle:hover{background:rgba(255,255,255,0.35)}
+.install-btn{position:absolute;top:12px;left:12px;background:rgba(255,255,255,0.2);border:none;color:#fff;border-radius:20px;padding:5px 10px;font-size:0.78rem;cursor:pointer;font-weight:700;transition:background .2s;display:none}
+.install-btn:hover{background:rgba(255,255,255,0.35)}
+.container{max-width:720px;margin:0 auto;padding:12px 10px 50px}
+.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);margin-bottom:12px;overflow:hidden;transition:background .3s}
+.card-header{padding:10px 14px;font-weight:700;font-size:0.88rem;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:7px}
+.card-body{padding:12px 14px}
+.row{display:flex;gap:9px;flex-wrap:wrap}
+.col{flex:1;min-width:110px}
+.col-full{width:100%}
+label{display:block;font-size:0.78rem;font-weight:600;color:var(--gray);margin-bottom:3px}
+input,select{width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:0.9rem;background:var(--input-bg);color:var(--text);transition:border-color .2s,background .3s}
+input:focus,select:focus{outline:none;border-color:var(--green);background:var(--card)}
+.radio-group{display:flex;gap:8px}
+.radio-group input[type=radio]{display:none}
+.radio-group label{flex:1;border:1.5px solid var(--border);border-radius:7px;padding:7px 8px;text-align:center;cursor:pointer;font-size:0.82rem;font-weight:600;color:var(--gray);transition:all .15s;margin:0;background:var(--input-bg)}
+.radio-group input[type=radio]:checked+label{background:var(--green);color:#fff;border-color:var(--green)}
+.checkbox-row{display:flex;align-items:center;gap:8px;margin-top:5px}
+.checkbox-row input[type=checkbox]{width:17px;height:17px;accent-color:var(--red);cursor:pointer}
+.checkbox-row label{font-size:0.86rem;font-weight:600;color:var(--text);margin:0;cursor:pointer}
+.btn{display:block;width:100%;padding:12px;background:var(--green);color:#fff;border:none;border-radius:8px;font-size:.95rem;font-weight:700;cursor:pointer;margin-top:6px;transition:background .2s}
+.btn:hover{background:var(--green-mid)}
+.btn-secondary{background:var(--gray-light);color:var(--text)}
+.btn-secondary:hover{background:var(--border)}
+.btn-blue{background:var(--blue)}
+.btn-blue:hover{opacity:.85}
+.btn-orange{background:var(--orange)}
+.btn-orange:hover{opacity:.85}
+.tabs{display:flex;gap:0;margin-bottom:12px;border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.tab-btn{flex:1;padding:10px 4px;border:none;font-weight:700;font-size:0.78rem;cursor:pointer;transition:all .2s;border-left:1px solid var(--border);background:var(--card);color:var(--gray)}
+.tab-btn:first-child{border-left:none}
+.tab-btn.active{background:var(--green);color:#fff}
+.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:0.74rem;font-weight:700;text-transform:uppercase}
+.badge-red{background:var(--red-light);color:var(--red)}
+.badge-orange{background:var(--orange-light);color:var(--orange)}
+.badge-green{background:var(--green-light);color:var(--green)}
+.badge-blue{background:var(--blue-light);color:var(--blue)}
+.badge-purple{background:var(--purple-light);color:var(--purple)}
+.badge-yellow{background:var(--yellow-light);color:var(--yellow)}
+table{width:100%;border-collapse:collapse;font-size:0.82rem}
+th{background:var(--gray-light);padding:6px 9px;text-align:left;font-size:0.77rem;font-weight:700;color:var(--gray)}
+td{padding:6px 9px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+.text-red{color:var(--red);font-weight:700}
+.text-orange{color:var(--orange);font-weight:700}
+.text-green{color:var(--green);font-weight:700}
+.text-blue{color:var(--blue);font-weight:700}
+.text-purple{color:var(--purple);font-weight:700}
+.alert{padding:9px 12px;border-radius:7px;margin:8px 0;font-size:0.83rem;border-left:4px solid;color:var(--text)}
+.alert-red{background:var(--red-light);border-color:var(--red)}
+.alert-orange{background:var(--orange-light);border-color:var(--orange)}
+.alert-blue{background:var(--blue-light);border-color:var(--blue)}
+.alert-green{background:var(--green-light);border-color:var(--green)}
+.alert-yellow{background:var(--yellow-light);border-color:var(--yellow)}
+.alert-purple{background:var(--purple-light);border-color:var(--purple)}
+.section-title{font-size:0.85rem;font-weight:700;color:var(--text);margin:12px 0 7px;padding-bottom:4px;border-bottom:2px solid var(--border);display:flex;align-items:center;gap:5px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:460px){.grid-2{grid-template-columns:1fr}}
+.mini-card{border-radius:8px;padding:9px 11px;font-size:0.81rem;color:var(--text)}
+.checklist-row{display:flex;gap:9px;align-items:flex-start;padding:6px 0;border-bottom:1px solid var(--border)}
+.checklist-row:last-child{border-bottom:none}
+.checklist-icon{font-size:1rem;flex-shrink:0;margin-top:1px}
+.checklist-label{font-weight:700;font-size:0.77rem;color:var(--gray);min-width:60px}
+.checklist-sign{flex:1;font-size:0.82rem;color:var(--text)}
+.result-card{border-radius:var(--radius);margin-bottom:12px;overflow:hidden;box-shadow:var(--shadow)}
+.result-header{padding:12px 14px;font-size:.95rem;font-weight:700;color:#fff;display:flex;align-items:center;gap:9px}
+.result-body{background:var(--card);padding:12px 14px}
+.chart-container{position:relative;height:260px;margin:8px 0}
+.oedema-tracker{border:1.5px solid var(--border);border-radius:8px;overflow:hidden;margin-top:8px}
+.oedema-tracker-header{background:var(--purple-light);padding:8px 12px;font-weight:700;font-size:0.83rem;color:var(--purple);display:flex;align-items:center;gap:6px}
+.oedema-visit-row{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid var(--border);font-size:0.82rem;flex-wrap:wrap}
+.oedema-visit-row:last-child{border-bottom:none}
+.oedema-grade{display:inline-flex;gap:4px}
+.oedema-dot{width:18px;height:18px;border-radius:50%;border:2px solid var(--border);cursor:pointer;transition:all .15s}
+.oedema-dot.active{border-color:var(--purple);background:var(--purple)}
+.oedema-dot.resolved{border-color:var(--green);background:var(--green)}
+.hidden{display:none}
+.mt6{margin-top:6px}
+.mt10{margin-top:10px}
+.mb8{margin-bottom:8px}
+footer{text-align:center;padding:14px;font-size:0.72rem;color:var(--gray);background:var(--card);border-top:1px solid var(--border)}
+@media print{
+  header .dark-toggle,.install-btn,.tabs,.btn,#panel-classify .card:first-child,#panel-classify .card:nth-child(2){display:none!important}
+  .container{padding:0}
+  .result-card,.card{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid}
+  body{background:#fff;color:#000}
+  .result-body{background:#fff}
+}
+</style>
+</head>
+<body>
+<header>
+  <button class="install-btn" id="installBtn" onclick="installPWA()">📲 Installer</button>
+  <h1>🩺 Classification Nutritionnelle PCIMA</h1>
+  <p>Enfants 0–59 mois · Tables OMS 2006 · v4.0</p>
+  <div class="author">Développée par Bonaventure GBETIE — Spécialiste en épidémiologie nutritionnelle</div>
+  <button class="dark-toggle" onclick="toggleDark()" id="darkBtn">🌙 Mode sombre</button>
+</header>
+
+<div class="container">
+
+<div class="tabs">
+  <button class="tab-btn active" id="tab-classify" onclick="switchTab('classify')">🔍 Classif.</button>
+  <button class="tab-btn" id="tab-history" onclick="switchTab('history')">📋 Historique <span id="histBadge" style="display:none;background:var(--red);color:#fff;border-radius:10px;padding:1px 6px;font-size:0.72rem;margin-left:3px">0</span></button>
+  <button class="tab-btn" id="tab-oedema" onclick="switchTab('oedema')">💧 Œdèmes</button>
+  <button class="tab-btn" id="tab-resomal" onclick="switchTab('resomal')">🧪 ReSoMal</button>
+  <button class="tab-btn" id="tab-abx" onclick="switchTab('abx')">💊 ATB</button>
+</div>
+
+<!-- ===================== PANEL CLASSIFICATION ===================== -->
+<div id="panel-classify">
+
+<div class="card">
+  <div class="card-header" style="background:var(--green-light);color:var(--green)">📋 Données de l'enfant</div>
+  <div class="card-body">
+    <div class="row mb8">
+      <div class="col"><label>Prénom / ID <span style="font-weight:400;color:var(--gray)">optionnel</span></label><input type="text" id="patientName" placeholder="Ex: Kofi, ID-042…"></div>
+    </div>
+    <div class="row mb8">
+      <div class="col-full"><label>Sexe</label>
+        <div class="radio-group">
+          <input type="radio" name="sex" id="male" value="M" checked><label for="male">♂ Garçon</label>
+          <input type="radio" name="sex" id="female" value="F"><label for="female">♀ Fille</label>
+        </div>
+      </div>
+    </div>
+    <div class="row mb8">
+      <div class="col"><label>Âge</label><input type="number" id="age" placeholder="Ex: 18" min="0" max="59" oninput="onAgeInput()"></div>
+      <div class="col"><label>Unité</label><select id="ageUnit" onchange="onAgeInput()"><option value="months">Mois</option><option value="years">Années</option></select></div>
+    </div>
+    <div id="alertUnder6" class="alert alert-purple hidden mb8">⚠️ <strong>Enfant &lt; 6 mois :</strong> Protocole spécifique OMS — résultats adaptés.</div>
+    <div class="row mb8">
+      <div class="col"><label>Poids (kg)</label><input type="number" id="weight" placeholder="Ex: 7.5" step="0.1" min="1" max="30"></div>
+      <div class="col"><label>Taille (cm)</label><input type="number" id="height" placeholder="Ex: 75" step="0.1" min="40" max="130"></div>
+    </div>
+    <div class="row mb8">
+      <div class="col-full"><label>Mode de mesure <span style="font-weight:400;color:var(--gray)">— impact sur le Z-score P/T</span></label>
+        <div class="radio-group">
+          <input type="radio" name="measMode" id="modCouche" value="couche" checked><label for="modCouche">🛏️ Couché &lt;24 mois</label>
+          <input type="radio" name="measMode" id="modDebout" value="debout"><label for="modDebout">🧍 Debout ≥24 mois</label>
+        </div>
+        <div class="alert alert-blue mt6" style="font-size:0.78rem;padding:6px 10px">
+          Enfant &lt;24 mois mesuré debout → <strong>+0,7 cm</strong> appliqué auto. &nbsp;|&nbsp; Enfant ≥24 mois mesuré couché → <strong>−0,7 cm</strong> appliqué auto.
+        </div>
+      </div>
+    </div>
+    <div class="row mb8">
+      <div class="col"><label>Périmètre brachial (mm) <span style="font-weight:400;color:var(--gray)">optionnel</span></label><input type="number" id="muac" placeholder="Ex: 120" min="80" max="200"></div>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="oedema" onchange="toggleOedema()">
+      <label for="oedema">⚠️ Œdèmes bilatéraux présents</label>
+    </div>
+    <div id="oedemaGrade" class="hidden mt6">
+      <select id="oedemaLevel"><option value="1">+ Léger (pieds/chevilles)</option><option value="2">++ Modéré (pieds+jambes)</option><option value="3">+++ Sévère (généralisé/visage)</option></select>
+    </div>
+    <button class="btn mt6" onclick="classify()">🔍 Classifier l'enfant</button>
+    <button class="btn btn-secondary" onclick="resetForm()">🔄 Nouvel enfant</button>
+  </div>
+</div>
+
+<!-- Légende OMS -->
+<div class="card">
+  <div class="card-header" style="background:var(--blue-light);color:var(--blue)">📊 Tableau de classification OMS</div>
+  <div class="card-body">
+    <table>
+      <tr><th>Indicateur</th><th>Type</th><th>MAM</th><th>MAS</th></tr>
+      <tr><td>P/T (Z)</td><td>Émaciation aiguë</td><td class="text-orange">-3 ≤ Z &lt; -2</td><td class="text-red">Z &lt; -3</td></tr>
+      <tr><td>PB (mm)</td><td>Émaciation aiguë</td><td class="text-orange">115–124</td><td class="text-red">&lt; 115</td></tr>
+      <tr><td>Œdèmes</td><td>Clinique</td><td class="text-green">Absent</td><td class="text-red">Présent → MAS directe</td></tr>
+      <tr><td>T/A (Z)</td><td>Retard chronique</td><td class="text-orange">-3 ≤ Z &lt; -2</td><td class="text-red">Z &lt; -3</td></tr>
+      <tr><td>P/A (Z)</td><td>Insuff. pondérale</td><td class="text-orange">-3 ≤ Z &lt; -2</td><td class="text-red">Z &lt; -3</td></tr>
+    </table>
+  </div>
+</div>
+
+<div id="results" class="hidden"></div>
+
+</div><!-- fin panel-classify -->
+
+<!-- ===================== PANEL HISTORIQUE ===================== -->
+<div id="panel-history" class="hidden">
+  <div class="card">
+    <div class="card-header" style="background:var(--blue-light);color:var(--blue)">
+      📋 Historique — <span id="histCount">0</span> patient(s)
+      <button id="clearHistBtn" onclick="clearHistory()" style="display:none;margin-left:auto;background:var(--red-light);color:var(--red);border:1px solid var(--red);border-radius:5px;padding:2px 9px;font-size:0.75rem;cursor:pointer;font-weight:700">🗑 Effacer tout</button>
+    </div>
+    <div class="card-body" id="historyList">
+      <div style="text-align:center;color:var(--gray);padding:18px 0;font-size:0.86rem">Aucun patient enregistré.<br><em>Classifiez un enfant pour le voir apparaître ici.</em></div>
+    </div>
+  </div>
+  <!-- Graphique suivi longitudinal -->
+  <div class="card hidden" id="longitudinalCard">
+    <div class="card-header" style="background:var(--green-light);color:var(--green)">📈 Suivi longitudinal du poids</div>
+    <div class="card-body">
+      <div style="margin-bottom:8px;font-size:0.82rem;color:var(--gray)">Sélectionnez un patient pour voir l'évolution de son poids et Z-score dans le temps.</div>
+      <select id="longitudinalSelect" onchange="drawLongitudinal()" style="margin-bottom:10px"></select>
+      <div class="chart-container"><canvas id="longitudinalChart"></canvas></div>
+      <div id="longitudinalAlert" class="hidden"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PANEL SUIVI OEDEMES ===================== -->
+<div id="panel-oedema" class="hidden">
+  <div class="card">
+    <div class="card-header" style="background:var(--purple-light);color:var(--purple)">
+      💧 Suivi longitudinal des œdèmes — Kwashiorkor
+      <button onclick="clearOedemaHistory()" style="margin-left:auto;background:var(--red-light);color:var(--red);border:1px solid var(--red);border-radius:5px;padding:2px 9px;font-size:0.75rem;cursor:pointer;font-weight:700">🗑 Effacer</button>
+    </div>
+    <div class="card-body">
+      <div class="alert alert-purple mb8">
+        Enregistrez le grade des œdèmes à chaque visite pour suivre la régression. La disparition des œdèmes pendant ≥ 14 jours consécutifs est un critère de guérison OMS.
+      </div>
+
+      <!-- Ajouter une visite -->
+      <div class="section-title">➕ Enregistrer une visite</div>
+      <div class="row mb8">
+        <div class="col"><label>Patient (nom ou ID)</label><input type="text" id="oePatient" placeholder="Ex: Kofi, ID-042…"></div>
+        <div class="col"><label>Date de visite</label><input type="date" id="oeDate"></div>
+      </div>
+      <div class="row mb8">
+        <div class="col"><label>Poids (kg)</label><input type="number" id="oeWeight" placeholder="7.5" step="0.1" min="1" max="30"></div>
+        <div class="col"><label>Grade des œdèmes</label>
+          <select id="oeGrade">
+            <option value="0">0 — Absents (guérison)</option>
+            <option value="1">+ Léger (pieds/chevilles)</option>
+            <option value="2">++ Modéré (pieds + jambes)</option>
+            <option value="3">+++ Sévère (généralisé, visage)</option>
+          </select>
+        </div>
+      </div>
+      <div class="row mb8">
+        <div class="col"><label>PB (mm) — optionnel</label><input type="number" id="oeMuac" placeholder="125" min="80" max="200"></div>
+        <div class="col"><label>Note clinique</label><input type="text" id="oeNote" placeholder="Ex: fièvre résolue, appétit amélioré…"></div>
+      </div>
+      <button class="btn" style="background:var(--purple)" onclick="addOedemaVisit()">💧 Enregistrer la visite</button>
+
+      <!-- Affichage suivi -->
+      <div id="oedemaTracker" class="hidden">
+        <div class="section-title">📊 Historique des visites — <span id="oePatientName"></span></div>
+        <div id="oeVisitList"></div>
+        <div class="chart-container mt6"><canvas id="oedemaChart"></canvas></div>
+        <div id="oedemaStatusAlert" class="mt6"></div>
+      </div>
+
+      <!-- Liste patients suivis -->
+      <div class="section-title mt10">👥 Patients suivis (<span id="oePatientCount">0</span>)</div>
+      <div id="oePatientList">
+        <div style="text-align:center;color:var(--gray);padding:14px 0;font-size:0.84rem">Aucun patient enregistré.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PANEL RESOMAL ===================== -->
+<div id="panel-resomal" class="hidden">
+  <div class="card">
+    <div class="card-header" style="background:var(--blue-light);color:var(--blue)">💧 Calculateur ReSoMal — Réhydratation du malnutri</div>
+    <div class="card-body">
+      <div class="alert alert-red mb8">⚠️ Ne jamais utiliser le SRO standard chez le malnutri sévère. Le ReSoMal est la seule solution adaptée — faible teneur en sodium, enrichie en potassium et magnésium.</div>
+      <div class="row mb8">
+        <div class="col"><label>Poids de l'enfant (kg)</label><input type="number" id="rsWeight" placeholder="Ex: 7.5" step="0.1" min="1" max="30"></div>
+        <div class="col"><label>Degré de déshydratation</label>
+          <select id="rsDehyd">
+            <option value="mild">Légère (5%) — yeux légèrement enfoncés</option>
+            <option value="moderate">Modérée (10%) — yeux enfoncés, pli cutané</option>
+          </select>
+        </div>
+      </div>
+      <div class="row mb8">
+        <div class="col"><label>Type de Kwashiorkor ?</label>
+          <select id="rsType">
+            <option value="marasme">Marasme / Marasme-Kwashiorkor</option>
+            <option value="kwashiorkor">Kwashiorkor pur (œdèmes)</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-blue" onclick="calcResomal()">💧 Calculer le protocole ReSoMal</button>
+      <div id="resomalResult" class="hidden mt10"></div>
+
+      <div class="section-title mt10">📋 Préparation du ReSoMal (1 litre)</div>
+      <table>
+        <tr><th>Ingrédient</th><th>Quantité</th><th>Rôle</th></tr>
+        <tr><td>Eau propre bouillie</td><td>1 000 ml</td><td>Base</td></tr>
+        <tr><td>SRO standard (OMS)</td><td>1 sachet</td><td>Électrolytes de base</td></tr>
+        <tr><td>Sucre</td><td>50 g (10 c. à café)</td><td>Prévention hypoglycémie</td></tr>
+        <tr><td>Solution EME/CMV</td><td>40 ml</td><td>Potassium + Magnésium + Zinc</td></tr>
+      </table>
+      <div class="alert alert-orange mt6" style="font-size:0.8rem">
+        Si solution EME indisponible : ajouter 40 ml de chlorure de potassium 7,5% + 3 ml de chlorure de magnésium 50%.<br>
+        <strong>Conservation :</strong> 24h au réfrigérateur · Ne pas utiliser si trouble ou précipité visible.
+      </div>
+
+      <div class="section-title">⚠️ Signes d'arrêt immédiat</div>
+      <div class="alert alert-red" style="font-size:0.82rem">
+        Arrêter la réhydratation si : respiration rapide · fréquence cardiaque augmentée · aggravation des œdèmes · veines jugulaires distendues<br>
+        → Ces signes indiquent une surcharge hydrique — risque d'insuffisance cardiaque aiguë.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== PANEL ATB 2ème LIGNE ===================== -->
+<div id="panel-abx" class="hidden">
+  <div class="card">
+    <div class="card-header" style="background:var(--red-light);color:var(--red)">💊 Protocole Antibiotiques 2ème ligne — Sepsis / Échec Amoxicilline</div>
+    <div class="card-body">
+      <div class="alert alert-red mb8">Ce protocole s'applique aux enfants <strong>hospitalisés (CRENI)</strong> avec : choc septique, échec de l'Amoxicilline à J3, fièvre persistante ou complications graves.</div>
+
+      <div class="row mb8">
+        <div class="col"><label>Poids de l'enfant (kg)</label><input type="number" id="abxWeight" placeholder="Ex: 7.5" step="0.1" min="1" max="30"></div>
+        <div class="col"><label>Indication clinique</label>
+          <select id="abxIndic">
+            <option value="sepsis">Sepsis sévère / choc septique</option>
+            <option value="echec">Échec Amoxicilline (fièvre J3+)</option>
+            <option value="pneumonie">Pneumonie sévère</option>
+            <option value="meningite">Suspicion méningite</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn" style="background:var(--red)" onclick="calcAbx()">💊 Calculer les doses</button>
+      <div id="abxResult" class="hidden mt10"></div>
+
+      <div class="section-title mt10">📋 Tableau des ATB 2ème ligne OMS</div>
+      <div style="overflow-x:auto">
+      <table style="min-width:480px">
+        <tr><th>Indication</th><th>ATB 1er choix</th><th>ATB 2ème choix</th><th>Durée</th></tr>
+        <tr><td>Sepsis / choc</td><td>Ampicilline IM/IV + Gentamicine IM</td><td>Cloxacilline + Gentamicine</td><td>7–10 j</td></tr>
+        <tr><td>Échec Amoxicilline</td><td>Ampicilline IM/IV + Gentamicine IM</td><td>Ceftriaxone IV</td><td>7 j</td></tr>
+        <tr><td>Pneumonie sévère</td><td>Ampicilline IV + Gentamicine IM</td><td>Ceftriaxone IV</td><td>10 j</td></tr>
+        <tr><td>Méningite</td><td>Ceftriaxone IV 100mg/kg/j</td><td>Ampicilline + Chloramphénicol</td><td>10–14 j</td></tr>
+        <tr><td>Tuberculose suspectée</td><td>→ Bilan TB complet avant traitement</td><td>Référence spécialiste</td><td>6 mois</td></tr>
+      </table>
+      </div>
+      <div class="alert alert-orange mt6" style="font-size:0.8rem">
+        ⚠️ <strong>Gentamicine :</strong> dose unique journalière recommandée (moins néphrotoxique). Surveiller diurèse quotidiennement. Arrêter si anurie.<br>
+        ⚠️ <strong>Ne pas dépasser 10 mg/kg/j</strong> chez le malnutri — rein fragilisé.
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- fin container -->
+
+<footer>
+  🩺 Développée par <strong>Bonaventure GBETIE</strong> — Spécialiste en épidémiologie nutritionnelle<br>
+  Références : OMS 2006 · PCIMA · Protocoles MSF · UNICEF
+</footer>
+
+<script>
+// ============================================================
+// TABLES OMS 2006
+// ============================================================
+const wfhBoys={45:{m:2.441,s:0.346},46:{m:2.582,s:0.364},47:{m:2.735,s:0.384},48:{m:2.903,s:0.406},49:{m:3.085,s:0.430},50:{m:3.284,s:0.456},51:{m:3.500,s:0.484},52:{m:3.734,s:0.514},53:{m:3.984,s:0.545},54:{m:4.243,s:0.576},55:{m:4.515,s:0.607},56:{m:4.796,s:0.639},57:{m:5.081,s:0.670},58:{m:5.366,s:0.699},59:{m:5.646,s:0.727},60:{m:5.916,s:0.752},61:{m:6.169,s:0.775},62:{m:6.402,s:0.795},63:{m:6.612,s:0.812},64:{m:6.800,s:0.825},65:{m:6.970,s:0.836},66:{m:7.127,s:0.845},67:{m:7.274,s:0.854},68:{m:7.415,s:0.862},69:{m:7.551,s:0.869},70:{m:7.684,s:0.876},71:{m:7.814,s:0.884},72:{m:7.942,s:0.891},73:{m:8.068,s:0.898},74:{m:8.192,s:0.905},75:{m:8.314,s:0.912},76:{m:8.435,s:0.920},77:{m:8.556,s:0.927},78:{m:8.678,s:0.935},79:{m:8.800,s:0.942},80:{m:8.925,s:0.950},81:{m:9.051,s:0.958},82:{m:9.180,s:0.966},83:{m:9.313,s:0.974},84:{m:9.450,s:0.982},85:{m:9.591,s:0.990},86:{m:9.737,s:0.998},87:{m:9.887,s:1.007},88:{m:10.041,s:1.016},89:{m:10.199,s:1.026},90:{m:10.362,s:1.035},91:{m:10.530,s:1.045},92:{m:10.703,s:1.056},93:{m:10.881,s:1.067},94:{m:11.063,s:1.078},95:{m:11.250,s:1.090},96:{m:11.441,s:1.102},97:{m:11.636,s:1.115},98:{m:11.834,s:1.128},99:{m:12.036,s:1.141},100:{m:12.240,s:1.155},101:{m:12.448,s:1.169},102:{m:12.659,s:1.183},103:{m:12.873,s:1.198},104:{m:13.090,s:1.213},105:{m:13.311,s:1.229},106:{m:13.535,s:1.245},107:{m:13.763,s:1.262},108:{m:13.993,s:1.279},109:{m:14.227,s:1.296},110:{m:14.464,s:1.314}};
+const wfhGirls={45:{m:2.460,s:0.354},46:{m:2.590,s:0.369},47:{m:2.730,s:0.385},48:{m:2.883,s:0.404},49:{m:3.050,s:0.425},50:{m:3.232,s:0.449},51:{m:3.430,s:0.474},52:{m:3.643,s:0.501},53:{m:3.869,s:0.528},54:{m:4.103,s:0.555},55:{m:4.341,s:0.582},56:{m:4.580,s:0.608},57:{m:4.815,s:0.633},58:{m:5.042,s:0.656},59:{m:5.259,s:0.676},60:{m:5.465,s:0.694},61:{m:5.660,s:0.710},62:{m:5.843,s:0.724},63:{m:6.015,s:0.736},64:{m:6.177,s:0.747},65:{m:6.330,s:0.757},66:{m:6.476,s:0.765},67:{m:6.617,s:0.773},68:{m:6.753,s:0.780},69:{m:6.886,s:0.787},70:{m:7.016,s:0.794},71:{m:7.144,s:0.800},72:{m:7.270,s:0.807},73:{m:7.395,s:0.814},74:{m:7.519,s:0.820},75:{m:7.642,s:0.827},76:{m:7.764,s:0.834},77:{m:7.886,s:0.841},78:{m:8.007,s:0.848},79:{m:8.128,s:0.856},80:{m:8.249,s:0.863},81:{m:8.372,s:0.870},82:{m:8.495,s:0.878},83:{m:8.620,s:0.885},84:{m:8.747,s:0.893},85:{m:8.876,s:0.901},86:{m:9.007,s:0.909},87:{m:9.140,s:0.917},88:{m:9.276,s:0.926},89:{m:9.415,s:0.934},90:{m:9.556,s:0.943},91:{m:9.699,s:0.952},92:{m:9.845,s:0.962},93:{m:9.994,s:0.971},94:{m:10.145,s:0.981},95:{m:10.299,s:0.991},96:{m:10.455,s:1.001},97:{m:10.613,s:1.011},98:{m:10.773,s:1.021},99:{m:10.935,s:1.032},100:{m:11.100,s:1.043},101:{m:11.267,s:1.054},102:{m:11.437,s:1.065},103:{m:11.609,s:1.077},104:{m:11.783,s:1.089},105:{m:11.960,s:1.101},106:{m:12.140,s:1.113},107:{m:12.322,s:1.126},108:{m:12.507,s:1.139},109:{m:12.694,s:1.152},110:{m:12.885,s:1.166}};
+const wfaBoys={0:{m:3.346,s:0.446},1:{m:4.470,s:0.549},2:{m:5.570,s:0.647},3:{m:6.395,s:0.710},4:{m:7.091,s:0.762},5:{m:7.686,s:0.813},6:{m:8.202,s:0.859},7:{m:8.654,s:0.904},8:{m:9.049,s:0.944},9:{m:9.397,s:0.984},10:{m:9.709,s:1.022},11:{m:9.989,s:1.057},12:{m:10.242,s:1.091},13:{m:10.480,s:1.123},14:{m:10.703,s:1.154},15:{m:10.913,s:1.184},16:{m:11.114,s:1.213},17:{m:11.307,s:1.240},18:{m:11.494,s:1.266},19:{m:11.677,s:1.292},20:{m:11.856,s:1.317},21:{m:12.032,s:1.341},22:{m:12.206,s:1.365},23:{m:12.378,s:1.388},24:{m:12.548,s:1.412},25:{m:12.718,s:1.436},26:{m:12.886,s:1.460},27:{m:13.053,s:1.483},28:{m:13.219,s:1.507},29:{m:13.384,s:1.530},30:{m:13.548,s:1.553},31:{m:13.711,s:1.575},32:{m:13.874,s:1.598},33:{m:14.036,s:1.620},34:{m:14.198,s:1.642},35:{m:14.359,s:1.664},36:{m:14.519,s:1.685},37:{m:14.680,s:1.707},38:{m:14.840,s:1.728},39:{m:15.000,s:1.749},40:{m:15.160,s:1.770},41:{m:15.320,s:1.791},42:{m:15.480,s:1.812},43:{m:15.640,s:1.832},44:{m:15.800,s:1.853},45:{m:15.960,s:1.873},46:{m:16.120,s:1.893},47:{m:16.280,s:1.913},48:{m:16.440,s:1.932},49:{m:16.590,s:1.951},50:{m:16.740,s:1.970},51:{m:16.890,s:1.989},52:{m:17.040,s:2.008},53:{m:17.190,s:2.027},54:{m:17.340,s:2.046},55:{m:17.480,s:2.064},56:{m:17.620,s:2.082},57:{m:17.760,s:2.100},58:{m:17.900,s:2.118},59:{m:18.040,s:2.136}};
+const wfaGirls={0:{m:3.232,s:0.405},1:{m:4.187,s:0.499},2:{m:5.130,s:0.579},3:{m:5.954,s:0.644},4:{m:6.677,s:0.705},5:{m:7.297,s:0.765},6:{m:7.826,s:0.820},7:{m:8.286,s:0.868},8:{m:8.689,s:0.910},9:{m:9.040,s:0.951},10:{m:9.350,s:0.989},11:{m:9.628,s:1.026},12:{m:9.882,s:1.062},13:{m:10.119,s:1.096},14:{m:10.344,s:1.130},15:{m:10.559,s:1.163},16:{m:10.768,s:1.196},17:{m:10.972,s:1.229},18:{m:11.172,s:1.261},19:{m:11.368,s:1.293},20:{m:11.563,s:1.325},21:{m:11.755,s:1.356},22:{m:11.946,s:1.387},23:{m:12.136,s:1.418},24:{m:12.324,s:1.449},25:{m:12.513,s:1.480},26:{m:12.701,s:1.510},27:{m:12.888,s:1.541},28:{m:13.075,s:1.571},29:{m:13.261,s:1.601},30:{m:13.447,s:1.631},31:{m:13.633,s:1.660},32:{m:13.818,s:1.690},33:{m:14.003,s:1.719},34:{m:14.188,s:1.748},35:{m:14.372,s:1.777},36:{m:14.556,s:1.806},37:{m:14.740,s:1.834},38:{m:14.924,s:1.863},39:{m:15.108,s:1.891},40:{m:15.291,s:1.920},41:{m:15.475,s:1.948},42:{m:15.658,s:1.976},43:{m:15.841,s:2.004},44:{m:16.024,s:2.032},45:{m:16.207,s:2.060},46:{m:16.390,s:2.088},47:{m:16.573,s:2.115},48:{m:16.756,s:2.143},49:{m:16.939,s:2.170},50:{m:17.121,s:2.197},51:{m:17.304,s:2.224},52:{m:17.486,s:2.251},53:{m:17.669,s:2.278},54:{m:17.851,s:2.305},55:{m:18.034,s:2.332},56:{m:18.216,s:2.359},57:{m:18.398,s:2.386},58:{m:18.580,s:2.413},59:{m:18.762,s:2.440}};
+const hfaBoys={0:{m:49.9,s:1.89},1:{m:54.7,s:1.90},2:{m:58.4,s:1.94},3:{m:61.4,s:1.97},4:{m:63.9,s:2.00},5:{m:65.9,s:2.03},6:{m:67.6,s:2.06},7:{m:69.2,s:2.08},8:{m:70.6,s:2.10},9:{m:72.0,s:2.12},10:{m:73.3,s:2.14},11:{m:74.5,s:2.16},12:{m:75.7,s:2.18},13:{m:76.9,s:2.20},14:{m:78.0,s:2.22},15:{m:79.1,s:2.24},16:{m:80.2,s:2.26},17:{m:81.2,s:2.28},18:{m:82.3,s:2.30},19:{m:83.2,s:2.32},20:{m:84.2,s:2.33},21:{m:85.1,s:2.35},22:{m:86.0,s:2.37},23:{m:86.9,s:2.38},24:{m:87.8,s:2.40},25:{m:88.7,s:2.41},26:{m:89.6,s:2.43},27:{m:90.4,s:2.44},28:{m:91.2,s:2.45},29:{m:92.0,s:2.47},30:{m:92.8,s:2.48},31:{m:93.5,s:2.49},32:{m:94.2,s:2.51},33:{m:94.9,s:2.52},34:{m:95.6,s:2.53},35:{m:96.3,s:2.54},36:{m:97.0,s:2.55},37:{m:97.6,s:2.56},38:{m:98.3,s:2.57},39:{m:99.0,s:2.58},40:{m:99.6,s:2.59},41:{m:100.2,s:2.60},42:{m:100.8,s:2.61},43:{m:101.4,s:2.62},44:{m:102.0,s:2.63},45:{m:102.6,s:2.64},46:{m:103.2,s:2.65},47:{m:103.7,s:2.66},48:{m:104.3,s:2.67},49:{m:104.9,s:2.68},50:{m:105.4,s:2.69},51:{m:105.9,s:2.70},52:{m:106.5,s:2.70},53:{m:107.0,s:2.71},54:{m:107.5,s:2.72},55:{m:108.0,s:2.73},56:{m:108.5,s:2.74},57:{m:109.0,s:2.74},58:{m:109.5,s:2.75},59:{m:110.0,s:2.76}};
+const hfaGirls={0:{m:49.1,s:1.86},1:{m:53.7,s:1.88},2:{m:57.1,s:1.91},3:{m:59.8,s:1.94},4:{m:62.1,s:1.98},5:{m:64.0,s:2.02},6:{m:65.7,s:2.06},7:{m:67.3,s:2.09},8:{m:68.7,s:2.12},9:{m:70.1,s:2.15},10:{m:71.5,s:2.17},11:{m:72.8,s:2.19},12:{m:74.0,s:2.21},13:{m:75.2,s:2.23},14:{m:76.4,s:2.25},15:{m:77.5,s:2.27},16:{m:78.6,s:2.28},17:{m:79.7,s:2.30},18:{m:80.7,s:2.31},19:{m:81.7,s:2.33},20:{m:82.7,s:2.34},21:{m:83.7,s:2.36},22:{m:84.6,s:2.37},23:{m:85.5,s:2.38},24:{m:86.4,s:2.40},25:{m:87.3,s:2.41},26:{m:88.2,s:2.42},27:{m:89.0,s:2.43},28:{m:89.9,s:2.44},29:{m:90.7,s:2.45},30:{m:91.5,s:2.46},31:{m:92.3,s:2.47},32:{m:93.1,s:2.48},33:{m:93.8,s:2.49},34:{m:94.6,s:2.50},35:{m:95.3,s:2.51},36:{m:96.1,s:2.52},37:{m:96.8,s:2.53},38:{m:97.5,s:2.54},39:{m:98.2,s:2.55},40:{m:98.9,s:2.56},41:{m:99.6,s:2.57},42:{m:100.3,s:2.57},43:{m:100.9,s:2.58},44:{m:101.6,s:2.59},45:{m:102.2,s:2.60},46:{m:102.9,s:2.60},47:{m:103.5,s:2.61},48:{m:104.1,s:2.62},49:{m:104.7,s:2.63},50:{m:105.3,s:2.64},51:{m:105.9,s:2.65},52:{m:106.5,s:2.66},53:{m:107.1,s:2.67},54:{m:107.7,s:2.68},55:{m:108.2,s:2.69},56:{m:108.8,s:2.70},57:{m:109.4,s:2.71},58:{m:109.9,s:2.72},59:{m:110.5,s:2.73}};
+
+function interpolate(table,val){const lo=Math.floor(val),hi=Math.ceil(val);if(!table[lo]&&!table[hi])return null;if(!table[hi]||lo===hi)return table[lo];if(!table[lo])return table[hi];const f=val-lo;return{m:table[lo].m+f*(table[hi].m-table[lo].m),s:table[lo].s+f*(table[hi].s-table[lo].s)};}
+function zscore(w,ref){if(!ref)return null;return(w-ref.m)/ref.s;}
+
+// ============================================================
+// STATE
+// ============================================================
+let patientHistory=[];
+let longitudinalChartInst=null;
+let growthChartInst=null;
+let oedemaChartInst=null;
+let oedemaData={};  // { patientName: [{date, grade, weight, muac, note}] }
+let deferredInstallPrompt=null;
+
+// ============================================================
+// DARK MODE
+// ============================================================
+function toggleDark(){
+  const isDark=document.documentElement.getAttribute('data-theme')==='dark';
+  document.documentElement.setAttribute('data-theme',isDark?'light':'dark');
+  document.getElementById('darkBtn').textContent=isDark?'🌙 Mode sombre':'☀️ Mode clair';
+  localStorage.setItem('pcima-theme',isDark?'light':'dark');
+  // redraw charts if visible
+  if(growthChartInst)growthChartInst.update();
+  if(longitudinalChartInst)longitudinalChartInst.update();
+  if(oedemaChartInst)oedemaChartInst.update();
+}
+(function initTheme(){
+  const saved=localStorage.getItem('pcima-theme')||'light';
+  document.documentElement.setAttribute('data-theme',saved);
+  document.getElementById('darkBtn').textContent=saved==='dark'?'☀️ Mode clair':'🌙 Mode sombre';
+})();
+
+// ============================================================
+// PWA
+// ============================================================
+(function initPWA(){
+  // Inject manifest dynamically
+  const manifest={name:'PCIMA — Classification Nutritionnelle',short_name:'PCIMA',description:'Classification nutritionnelle enfants 0-59 mois — OMS 2006',start_url:'.',display:'standalone',background_color:'#1a7a4a',theme_color:'#1a7a4a',icons:[{src:'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="%231a7a4a"/><text y=".9em" font-size="80" x="10">🩺</text></svg>',sizes:'any',type:'image/svg+xml'}]};
+  const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  document.getElementById('manifestLink').href=url;
+
+  // Register service worker inline
+  if('serviceWorker' in navigator){
+    const swCode=`
+const CACHE='pcima-v4';
+const ASSETS=['/'];
+self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS).catch(()=>{})));self.skipWaiting();});
+self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE).map(k=>caches.delete(k)))));self.clients.claim();});
+self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match('/'))));});`;
+    const swBlob=new Blob([swCode],{type:'application/javascript'});
+    const swUrl=URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swUrl).catch(()=>{});
+  }
+})();
+
+window.addEventListener('beforeinstallprompt',e=>{
+  e.preventDefault();deferredInstallPrompt=e;
+  document.getElementById('installBtn').style.display='block';
+});
+window.addEventListener('appinstalled',()=>{document.getElementById('installBtn').style.display='none';});
+
+function installPWA(){
+  if(!deferredInstallPrompt)return;
+  deferredInstallPrompt.prompt();
+  deferredInstallPrompt.userChoice.then(()=>{deferredInstallPrompt=null;document.getElementById('installBtn').style.display='none';});
+}
+
+// ============================================================
+// TABS
+// ============================================================
+function switchTab(tab){
+  ['classify','history','oedema','resomal','abx'].forEach(t=>{
+    document.getElementById('panel-'+t).classList.toggle('hidden',t!==tab);
+    const btn=document.getElementById('tab-'+t);
+    btn.classList.toggle('active',t===tab);
+  });
+  if(tab==='history')renderHistory();
+  if(tab==='oedema')renderOedemaPatientList();
+}
+
+// ============================================================
+// UI HELPERS
+// ============================================================
+function onAgeInput(){
+  let age=parseFloat(document.getElementById('age').value);
+  const unit=document.getElementById('ageUnit').value;
+  if(unit==='years')age=age*12;
+  document.getElementById('alertUnder6').classList.toggle('hidden',isNaN(age)||age>=6);
+}
+function toggleOedema(){
+  const chk=document.getElementById('oedema').checked;
+  document.getElementById('oedemaGrade').classList.toggle('hidden',!chk);
+}
+function resetForm(){
+  ['patientName','age','weight','height','muac'].forEach(id=>document.getElementById(id).value='');
+  document.getElementById('oedema').checked=false;
+  document.getElementById('oedemaGrade').classList.add('hidden');
+  document.getElementById('alertUnder6').classList.add('hidden');
+  document.getElementById('results').classList.add('hidden');
+  document.getElementById('results').innerHTML='';
+  document.getElementById('modCouche').checked=true;
+  if(growthChartInst){growthChartInst.destroy();growthChartInst=null;}
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// ============================================================
+// CLASSIFY
+// ============================================================
+function classify(){
+  const sex=document.querySelector('input[name="sex"]:checked').value;
+  const patientName=document.getElementById('patientName').value.trim();
+  let ageRaw=parseFloat(document.getElementById('age').value);
+  const ageUnit=document.getElementById('ageUnit').value;
+  const weight=parseFloat(document.getElementById('weight').value);
+  const heightRaw=parseFloat(document.getElementById('height').value);
+  const measMode=document.querySelector('input[name="measMode"]:checked').value;
+  const muac=parseFloat(document.getElementById('muac').value)||null;
+  const oedema=document.getElementById('oedema').checked;
+  const oedemaLevel=oedema?parseInt(document.getElementById('oedemaLevel').value):0;
+
+  if(isNaN(weight)||isNaN(heightRaw)){alert('Veuillez saisir au minimum le poids et la taille.');return;}
+
+  let ageMonths=ageRaw;
+  if(ageUnit==='years'&&!isNaN(ageRaw))ageMonths=Math.round(ageRaw*12);
+  if(isNaN(ageMonths)||ageMonths<0)ageMonths=null;
+
+  // correction taille couchée/debout
+  let height=heightRaw,heightNote='';
+  if(ageMonths!==null){
+    if(ageMonths<24&&measMode==='debout'){height=heightRaw+0.7;heightNote='Correction +0,7 cm (debout < 24 mois) → '+height.toFixed(1)+' cm utilisé pour le Z-score.';}
+    else if(ageMonths>=24&&measMode==='couche'){height=heightRaw-0.7;heightNote='Correction −0,7 cm (couché ≥ 24 mois) → '+height.toFixed(1)+' cm utilisé pour le Z-score.';}
+  }
+
+  if(ageMonths!==null&&ageMonths<6){
+    const d={patientName,sex,ageMonths,weight,height:heightRaw,muac,oedema,oedemaLevel,measMode,heightNote,zWfH:null,zWfA:null,zHfA:null,globalClass:'under6',clinicalType:''};
+    saveToHistory(d);renderUnder6(d);return;
+  }
+
+  const wfhT=sex==='M'?wfhBoys:wfhGirls;
+  const wfaT=sex==='M'?wfaBoys:wfaGirls;
+  const hfaT=sex==='M'?hfaBoys:hfaGirls;
+  const wfhRef=interpolate(wfhT,height);
+  const wfaRef=(ageMonths!==null&&ageMonths<=59)?wfaT[Math.round(ageMonths)]:null;
+  const hfaRef=(ageMonths!==null&&ageMonths<=59)?hfaT[Math.round(ageMonths)]:null;
+  const zWfH=wfhRef?zscore(weight,wfhRef):null;
+  const zWfA=wfaRef?zscore(weight,wfaRef):null;
+  const zHfA=hfaRef?zscore(height,hfaRef):null;
+
+  let globalClass='normal',clinicalType='';
+  if(oedema){
+    globalClass='mas';clinicalType=(zWfH!==null&&zWfH<-3)?'marasme-kwashiorkor':'kwashiorkor';
+  }else if((zWfH!==null&&zWfH<-3)||(muac!==null&&muac<115)){
+    globalClass='mas';clinicalType='marasme';
+  }else if((zWfH!==null&&zWfH<-2)||(muac!==null&&muac<125)){
+    globalClass='mam';
+  }else if((zWfA!==null&&zWfA<-2)||(zHfA!==null&&zHfA<-2)){
+    globalClass='chronic';
+  }
+
+  const d={patientName,sex,ageMonths,weight,height,heightRaw,muac,oedema,oedemaLevel,measMode,heightNote,zWfH,zWfA,zHfA,globalClass,clinicalType,date:new Date().toLocaleString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'})};
+  saveToHistory(d);
+  renderResults(d);
+}
+
+// ============================================================
+// HISTORIQUE
+// ============================================================
+function saveToHistory(d){
+  const entry={...d,id:Date.now()};
+  patientHistory.unshift(entry);
+  updateHistoryBadge();
+}
+function updateHistoryBadge(){
+  const n=patientHistory.length;
+  const b=document.getElementById('histBadge');
+  b.textContent=n;b.style.display=n>0?'inline-block':'none';
+  const c=document.getElementById('histCount');if(c)c.textContent=n;
+  const clearBtn=document.getElementById('clearHistBtn');
+  if(clearBtn)clearBtn.style.display=n>0?'block':'none';
+}
+function clearHistory(){
+  if(!confirm("Effacer tout l'historique de la session ?"))return;
+  patientHistory=[];updateHistoryBadge();renderHistory();
+}
+function classLabel(gc){
+  if(gc==='mas')return '<span class="badge badge-red">MAS</span>';
+  if(gc==='mam')return '<span class="badge badge-orange">MAM</span>';
+  if(gc==='chronic')return '<span class="badge badge-blue">Chronique</span>';
+  if(gc==='under6')return '<span class="badge badge-purple">&lt;6 mois</span>';
+  return '<span class="badge badge-green">Normal</span>';
+}
+function renderHistory(){
+  const el=document.getElementById('historyList');
+  const c=document.getElementById('histCount');if(c)c.textContent=patientHistory.length;
+  const clearBtn=document.getElementById('clearHistBtn');
+  if(clearBtn)clearBtn.style.display=patientHistory.length?'block':'none';
+  if(!patientHistory.length){
+    el.innerHTML='<div style="text-align:center;color:var(--gray);padding:18px 0;font-size:0.86rem">Aucun patient enregistré.<br><em>Classifiez un enfant pour le voir apparaître ici.</em></div>';
+    document.getElementById('longitudinalCard').classList.add('hidden');return;
+  }
+  let html='<div style="overflow-x:auto"><table style="min-width:520px"><tr><th>Date</th><th>Patient</th><th>Âge</th><th>Poids</th><th>Z P/T</th><th>PB</th><th>Résultat</th><th></th></tr>';
+  for(const p of patientHistory){
+    const zTxt=p.zWfH!==null?p.zWfH.toFixed(2):'—';
+    const muacTxt=p.muac?p.muac+'mm':'—';
+    const zColor=p.zWfH!==null&&p.zWfH<-3?'var(--red)':p.zWfH!==null&&p.zWfH<-2?'var(--orange)':'var(--green)';
+    html+=`<tr><td style="font-size:0.74rem;color:var(--gray)">${p.date||'—'}</td><td><strong>${p.patientName||'—'}</strong><br><span style="font-size:0.72rem;color:var(--gray)">${p.sex==='M'?'♂':'♀'}</span></td><td>${p.ageMonths!==null?p.ageMonths+' m':'—'}</td><td>${p.weight} kg</td><td style="font-weight:700;color:${zColor}">${zTxt}</td><td>${muacTxt}</td><td>${classLabel(p.globalClass)}</td><td><button onclick="reloadPatient(${p.id})" style="background:var(--blue-light);color:var(--blue);border:1px solid var(--blue);border-radius:5px;padding:2px 7px;font-size:0.72rem;cursor:pointer">📄</button></td></tr>`;
+  }
+  html+='</table></div>';
+  // stats
+  const nMas=patientHistory.filter(p=>p.globalClass==='mas').length;
+  const nMam=patientHistory.filter(p=>p.globalClass==='mam').length;
+  const nChr=patientHistory.filter(p=>p.globalClass==='chronic').length;
+  const nNor=patientHistory.filter(p=>p.globalClass==='normal').length;
+  const nU6=patientHistory.filter(p=>p.globalClass==='under6').length;
+  html+=`<div style="margin-top:10px;padding:8px 11px;background:var(--gray-light);border-radius:7px;font-size:0.8rem"><strong>Session :</strong> <span class="text-red">MAS:${nMas}</span> | <span class="text-orange">MAM:${nMam}</span> | <span class="text-blue">Chronique:${nChr}</span> | <span class="text-purple">&lt;6m:${nU6}</span> | <span class="text-green">Normal:${nNor}</span></div>`;
+  el.innerHTML=html;
+
+  // suivi longitudinal — patients avec plusieurs visites
+  const byName={};
+  for(const p of patientHistory){
+    const key=p.patientName||'—';
+    if(!byName[key])byName[key]=[];
+    byName[key].push(p);
+  }
+  const multiVisit=Object.entries(byName).filter(([k,v])=>v.length>1&&k!=='—');
+  const longiCard=document.getElementById('longitudinalCard');
+  if(multiVisit.length>0){
+    longiCard.classList.remove('hidden');
+    const sel=document.getElementById('longitudinalSelect');
+    sel.innerHTML=multiVisit.map(([k])=>`<option value="${k}">${k} (${byName[k].length} visites)</option>`).join('');
+    drawLongitudinal();
+  }else{longiCard.classList.add('hidden');}
+}
+function reloadPatient(id){
+  const p=patientHistory.find(x=>x.id===id);if(!p)return;
+  switchTab('classify');
+  setTimeout(()=>{
+    document.getElementById('patientName').value=p.patientName||'';
+    document.querySelector(`input[name="sex"][value="${p.sex}"]`).checked=true;
+    document.getElementById('age').value=p.ageMonths!==null?p.ageMonths:'';
+    document.getElementById('ageUnit').value='months';
+    document.getElementById('weight').value=p.weight;
+    document.getElementById('height').value=p.heightRaw||p.height;
+    document.getElementById('muac').value=p.muac||'';
+    document.getElementById('oedema').checked=p.oedema;
+    toggleOedema();
+    if(p.oedema)document.getElementById('oedemaLevel').value=p.oedemaLevel;
+    classify();
+  },100);
+}
+
+// ============================================================
+// SUIVI LONGITUDINAL
+// ============================================================
+function drawLongitudinal(){
+  const name=document.getElementById('longitudinalSelect').value;
+  const visits=patientHistory.filter(p=>p.patientName===name).slice().reverse();
+  const labels=visits.map((v,i)=>'V'+(i+1)+' ('+v.weight+'kg)');
+  const weights=visits.map(v=>v.weight);
+  const zscores=visits.map(v=>v.zWfH);
+  const alertEl=document.getElementById('longitudinalAlert');
+
+  // Détection non-répondant
+  let alertHtml='';
+  if(visits.length>=2){
+    const last=visits[visits.length-1],prev=visits[visits.length-2];
+    if(last.weight&&prev.weight&&prev.ageMonths!==null){
+      const gainPerKgPerDay=(last.weight-prev.weight)/prev.weight*1000/7;
+      if(gainPerKgPerDay<10&&(last.globalClass==='mas'||last.globalClass==='mam')){
+        alertHtml=`<div class="alert alert-red">⚠️ <strong>Non-répondant détecté :</strong> Gain de poids estimé ≈ ${gainPerKgPerDay.toFixed(1)} g/kg/j (seuil OMS : &gt;10 g/kg/j). Évaluer : compliance ATPE, infections cachées, tuberculose, VIH.</div>`;
+      }else if(gainPerKgPerDay>=10){
+        alertHtml=`<div class="alert alert-green">✅ <strong>Bonne évolution :</strong> Gain estimé ≈ ${gainPerKgPerDay.toFixed(1)} g/kg/j (&gt;10 g/kg/j).</div>`;
+      }
+    }
+  }
+  alertEl.innerHTML=alertHtml;alertEl.classList.toggle('hidden',!alertHtml);
+
+  if(longitudinalChartInst)longitudinalChartInst.destroy();
+  const ctx=document.getElementById('longitudinalChart').getContext('2d');
+  longitudinalChartInst=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Poids (kg)',data:weights,borderColor:'#1a7a4a',backgroundColor:'rgba(26,122,74,0.1)',yAxisID:'y',tension:0.3,pointRadius:5,pointBackgroundColor:'#1a7a4a'},
+        {label:'Z-score P/T',data:zscores,borderColor:'#c0392b',backgroundColor:'rgba(192,57,43,0.08)',yAxisID:'y2',tension:0.3,pointRadius:5,pointBackgroundColor:'#c0392b',borderDash:[5,3]}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:11}}},tooltip:{mode:'index',intersect:false}},
+      scales:{
+        y:{title:{display:true,text:'Poids (kg)',font:{size:11}},position:'left'},
+        y2:{title:{display:true,text:'Z-score P/T',font:{size:11}},position:'right',grid:{drawOnChartArea:false},
+          min:-5,max:2,
+          afterDataLimits:scale=>{scale.min=-5;scale.max=2;}}
+      }
+    }
+  });
+}
+
+// ============================================================
+// RESOMAL
+// ============================================================
+function calcResomal(){
+  const w=parseFloat(document.getElementById('rsWeight').value);
+  const dehyd=document.getElementById('rsDehyd').value;
+  const type=document.getElementById('rsType').value;
+  if(isNaN(w)){alert('Saisissez le poids.');return;}
+
+  const pct=dehyd==='mild'?0.05:0.10;
+  const deficit=Math.round(w*pct*1000);
+  const rateH1=Math.round(w*5);
+  const rateH2=Math.round(w*10);
+  const totalH2=rateH1*1;
+  const totalH10=rateH2*9;
+  const totalVol=deficit;
+  const isKwash=type==='kwashiorkor';
+
+  let html=`<div class="section-title">💧 Protocole ReSoMal — ${w} kg · Déshydratation ${dehyd==='mild'?'légère':'modérée'}</div>`;
+  if(isKwash){html+=`<div class="alert alert-red">⚠️ <strong>Kwashiorkor :</strong> Réhydratation très prudente. Rein et cœur fragiles. Réduire les volumes de 20% et surveiller toutes les 30 min.</div>`;}
+  html+=`<table>
+    <tr><th>Phase</th><th>Volume ReSoMal</th><th>Débit</th><th>Durée</th><th>Surveillance</th></tr>
+    <tr><td><strong>Phase 1 — Correction rapide</strong></td><td>${isKwash?Math.round(rateH1*0.8):rateH1} ml</td><td>${isKwash?Math.round(rateH1*0.8):rateH1} ml/h</td><td>1h</td><td>Toutes les 30 min</td></tr>
+    <tr><td><strong>Phase 2 — Correction lente</strong></td><td>${isKwash?Math.round(rateH2*0.8*9):rateH2*9} ml</td><td>${isKwash?Math.round(rateH2*0.8):rateH2} ml/h</td><td>9h</td><td>Toutes les 60 min</td></tr>
+    <tr><td><strong>Total estimé</strong></td><td colspan="2"><strong>${Math.round(deficit*(isKwash?0.8:1))} ml</strong> (${Math.round(pct*100*( isKwash?0.8:1))}% du poids)</td><td>10h</td><td>Pesée avant/après</td></tr>
+  </table>`;
+  html+=`<div class="alert alert-orange mt6" style="font-size:0.81rem">
+    <strong>À surveiller toutes les 30 min :</strong> FC · FR · remplissage capillaire · œdèmes · conscience<br>
+    <strong>Arrêt immédiat si :</strong> FC ou FR augmente · nouveaux œdèmes · jugulaires distendues<br>
+    <strong>Alimentation :</strong> Donner F-75 en alternance avec ReSoMal (ne pas interrompre l'alimentation)
+  </div>`;
+  html+=`<div class="alert alert-blue mt6" style="font-size:0.81rem">
+    <strong>Après réhydratation :</strong> continuer F-75 à 130 ml/kg/j · surveiller diurèse · peser quotidiennement<br>
+    <strong>Critère de guérison déshydratation :</strong> yeux normaux · peau souple · enfant alerte · urine présente
+  </div>`;
+  const el=document.getElementById('resomalResult');el.innerHTML=html;el.classList.remove('hidden');
+}
+
+// ============================================================
+// ATB 2ème LIGNE
+// ============================================================
+function calcAbx(){
+  const w=parseFloat(document.getElementById('abxWeight').value);
+  const indic=document.getElementById('abxIndic').value;
+  if(isNaN(w)){alert('Saisissez le poids.');return;}
+
+  const ampDose=Math.round(w*50);
+  const ampDoseMax=Math.round(w*100);
+  const gentDose=Math.round(w*7.5);
+  const gentDoseMax=Math.round(w*10);
+  const ceftriDose=Math.round(w*50);
+  const ceftriMeningDose=Math.round(w*100);
+  const cloxDose=Math.round(w*50);
+
+  let html=`<div class="section-title">💊 Doses calculées — ${w} kg</div>`;
+  html+=`<div class="alert alert-red mb8">⚠️ Réservé aux enfants <strong>hospitalisés (CRENI)</strong>. Décision médicale obligatoire. Surveiller la fonction rénale quotidiennement.</div>`;
+
+  if(indic==='sepsis'||indic==='echec'){
+    html+=`<table>
+      <tr><th>ATB</th><th>Voie</th><th>Dose / ${w}kg</th><th>Fréquence</th><th>Durée</th></tr>
+      <tr><td><strong>Ampicilline</strong></td><td>IM ou IV lent</td><td><strong>${ampDose} mg</strong> (50mg/kg)</td><td>Toutes les 6h</td><td>7–10 jours</td></tr>
+      <tr><td><strong>Gentamicine</strong></td><td>IM (dose unique)</td><td><strong>${gentDose} mg</strong> (7,5mg/kg — max ${gentDoseMax}mg)</td><td>1 fois/jour</td><td>7 jours</td></tr>
+    </table>
+    <div class="alert alert-orange mt6" style="font-size:0.81rem">
+      Si échec à J48h → passer à <strong>Ceftriaxone ${ceftriDose} mg IV</strong> (50mg/kg/j) en 1 dose/jour pendant 7j.<br>
+      Si staphylococcie suspectée (lésions cutanées) : remplacer Ampicilline par <strong>Cloxacilline ${cloxDose} mg/6h</strong>.
+    </div>`;
+  }else if(indic==='pneumonie'){
+    html+=`<table>
+      <tr><th>ATB</th><th>Voie</th><th>Dose / ${w}kg</th><th>Fréquence</th><th>Durée</th></tr>
+      <tr><td><strong>Ampicilline</strong></td><td>IV lent</td><td><strong>${ampDose} mg</strong> (50mg/kg)</td><td>Toutes les 6h</td><td>10 jours</td></tr>
+      <tr><td><strong>Gentamicine</strong></td><td>IM</td><td><strong>${gentDose} mg</strong> (7,5mg/kg)</td><td>1 fois/jour</td><td>7 jours</td></tr>
+    </table>
+    <div class="alert alert-blue mt6" style="font-size:0.81rem">
+      Si pneumonie à staphylocoque (pneumatocèles, pleurésie) : <strong>Cloxacilline ${cloxDose} mg IV/6h + Gentamicine</strong>.<br>
+      Si pneumocystose (VIH) : ajouter <strong>Cotrimoxazole</strong> — référer en spécialiste.
+    </div>`;
+  }else if(indic==='meningite'){
+    html+=`<table>
+      <tr><th>ATB</th><th>Voie</th><th>Dose / ${w}kg</th><th>Fréquence</th><th>Durée</th></tr>
+      <tr><td><strong>Ceftriaxone</strong></td><td>IV lent (30 min)</td><td><strong>${ceftriMeningDose} mg</strong> (100mg/kg)</td><td>1 fois/jour</td><td>10–14 jours</td></tr>
+    </table>
+    <div class="alert alert-red mt6" style="font-size:0.81rem">
+      Dexaméthasone <strong>0,15 mg/kg/6h</strong> = ${Math.round(w*0.15)} mg toutes les 6h pendant 4 jours — à administrer avant ou avec la 1ère dose d'ATB.<br>
+      Ponction lombaire avant ATB si état le permet. Cultures + antibiogramme impératifs.
+    </div>`;
+  }
+
+  html+=`<div class="alert alert-orange mt6" style="font-size:0.81rem">
+    <strong>⚠️ Gentamicine chez le malnutri :</strong><br>
+    • Dose unique journalière (moins néphrotoxique que doses fractionnées)<br>
+    • Surveiller diurèse quotidiennement — arrêter si anurie ou oligurie<br>
+    • Ne jamais dépasser <strong>${gentDoseMax} mg/j</strong> (10 mg/kg/j max)<br>
+    • Durée max 7 jours — risque ototoxicité et néphrotoxicité cumulatifs
+  </div>`;
+  const el=document.getElementById('abxResult');el.innerHTML=html;el.classList.remove('hidden');
+}
+
+// ============================================================
+// RENDER RESULTS
+// ============================================================
+function zLabel(z){
+  if(z===null)return '<span style="color:#aaa">—</span>';
+  const cls=z<-3?'text-red':z<-2?'text-orange':'text-green';
+  return `<span class="${cls}">${z.toFixed(2)} ET</span>`;
+}
+function classifyZ(z,type){
+  if(z===null)return '<span style="color:#aaa">Non calculé</span>';
+  if(z<-3)return `<span class="badge badge-red">MAS — ${type} Sévère</span>`;
+  if(z<-2)return `<span class="badge badge-orange">MAM — ${type} Modéré</span>`;
+  return '<span class="badge badge-green">Normal</span>';
+}
+function muacBadge(m){
+  if(!m)return '<span style="color:#aaa">—</span>';
+  if(m<115)return `<span class="badge badge-red">${m}mm — MAS</span>`;
+  if(m<125)return `<span class="badge badge-orange">${m}mm — MAM</span>`;
+  return `<span class="badge badge-green">${m}mm — Normal</span>`;
+}
+
+function renderUnder6(d){
+  const {patientName,sex,ageMonths,weight,height,muac,oedema,oedemaLevel}=d;
+  const oedBadge=oedema?`<span class="badge badge-red">Œdèmes ${'+'
+    .repeat(oedemaLevel)} — MAS directe</span>`:'<span class="badge badge-green">Absents</span>';
+  let html=`<div class="result-card">
+    <div class="result-header" style="background:var(--purple)">
+      <span style="font-size:1.3rem">🍼</span>
+      <div><div>Enfant &lt; 6 mois — Protocole Spécifique OMS</div>
+      <div style="font-size:0.76rem;opacity:.85">${patientName||'Patient'} · ${sex==='M'?'♂':'♀'} · ${ageMonths}m · ${weight}kg · ${height}cm</div></div>
+    </div>
+    <div class="result-body">
+    <div class="alert alert-purple">Pour les enfants de 0–5 mois révolus, les tables OMS 6–59 mois ne s'appliquent pas. Protocole centré sur l'allaitement et la référence systématique.</div>
+    <div class="section-title">📐 Données</div>
+    <table>
+      <tr><th>Mesure</th><th>Valeur</th><th>Interprétation</th></tr>
+      <tr><td>Poids</td><td><strong>${weight} kg</strong></td><td>${weight<2.5?'<span class="text-red">Faible poids — risque vital</span>':'Enregistré'}</td></tr>
+      <tr><td>Taille</td><td><strong>${height} cm</strong></td><td>Mesure couchée obligatoire</td></tr>
+      <tr><td>PB</td><td>${muacBadge(muac)}</td><td>${muac&&muac<115?'<span class="text-red">Référence immédiate</span>':muac?'Surveillance':'—'}</td></tr>
+      <tr><td>Œdèmes</td><td>${oedBadge}</td><td>${oedema?'<span class="text-red">Référence urgente</span>':'—'}</td></tr>
+    </table>
+    <div class="section-title">🚑 Critères de référence immédiate</div>
+    <div class="alert alert-red">• Poids &lt; 2 500 g · Œdèmes bilatéraux · PB &lt; 115 mm · Incapacité à téter/avaler<br>• Léthargie · Hypothermie · Convulsions · Vomissements · Perte de poids vs naissance</div>
+    <div class="section-title">🤱 Prise en charge prioritaire</div>
+    <table>
+      <tr><th>Intervention</th><th>Détail</th></tr>
+      <tr><td>Allaitement maternel</td><td>Exclusif, à la demande, ≥ 8 tétées/24h · Évaluer prise du sein et déglutition</td></tr>
+      <tr><td>Si non-allaitement</td><td>Lait maternel exprimé → lait de nourrice → F-75 dilué (DERNIER recours médical)</td></tr>
+      <tr><td>Hypothermie</td><td>Méthode Kangourou peau contre peau · Chambre ≥ 25°C · Bonnet</td></tr>
+      <tr><td>Hypoglycémie</td><td>Dextrose 10% IV si glycémie &lt; 3 mmol/L · Tétées fréquentes en prévention</td></tr>
+      <tr><td>Suivi poids</td><td>Pesée quotidienne · Gain attendu : &gt; 20g/j après J7</td></tr>
+    </table>
+    <div class="alert alert-red mt6">❌ Ne PAS utiliser ATPE (Plumpy'Nut) · Ne PAS donner eau/jus · Ne PAS substituer lait maternel · Ne PAS forcer succion si incapacité à avaler</div>
+    </div></div>`;
+  const rd=document.getElementById('results');rd.innerHTML=html;rd.classList.remove('hidden');
+  rd.scrollIntoView({behavior:'smooth',block:'start'});
+}
+
+function renderResults(d){
+  const {patientName,sex,ageMonths,weight,height,heightRaw,heightNote,muac,oedema,oedemaLevel,measMode,zWfH,zWfA,zHfA,globalClass,clinicalType}=d;
+  let headerBg,headerIcon,headerTitle,headerSub;
+  if(globalClass==='mas'){
+    headerBg='#c0392b';headerIcon='🚨';
+    headerTitle=clinicalType==='marasme'?'Marasme — MAS':clinicalType==='kwashiorkor'?'Kwashiorkor — MAS':'Marasme-Kwashiorkor — MAS';
+    headerSub=clinicalType==='marasme'?'MAS sans œdèmes — Émaciation sévère':clinicalType==='kwashiorkor'?'Œdèmes bilatéraux — Déficit protéique sévère':'Forme mixte — Émaciation + Œdèmes';
+  }else if(globalClass==='mam'){
+    headerBg='#e07b1a';headerIcon='⚠️';headerTitle='Malnutrition Aiguë Modérée (MAM)';headerSub='Prise en charge communautaire (CRENAM / FARN)';
+  }else if(globalClass==='chronic'){
+    headerBg='#1a5f8a';headerIcon='📊';headerTitle='Malnutrition Chronique';headerSub='Retard de croissance / insuffisance pondérale';
+  }else{
+    headerBg='#1a7a4a';headerIcon='✅';headerTitle='Statut Nutritionnel Normal';headerSub='Croissance satisfaisante — Suivi de routine';
+  }
+
+  let html=`<div class="result-card">
+    <div class="result-header" style="background:${headerBg}">
+      <span style="font-size:1.3rem">${headerIcon}</span>
+      <div><div>${headerTitle}</div>
+      <div style="font-size:0.75rem;opacity:.85;margin-top:2px">${patientName?patientName+' · ':''}${sex==='M'?'♂':'♀'}${ageMonths!==null?' · '+ageMonths+'m':''} · ${weight}kg · ${heightRaw}cm · ${measMode==='couche'?'Couché':'Debout'}<br>${headerSub}</div></div>
+    </div>
+    <div class="result-body">`;
+
+  if(heightNote)html+=`<div class="alert alert-yellow" style="font-size:0.79rem">📏 ${heightNote}</div>`;
+
+  // Indicateurs
+  html+=`<div class="section-title">📐 Indicateurs anthropométriques</div>
+  <table>
+    <tr><th>Indicateur</th><th>Z-score</th><th>Classification</th></tr>
+    <tr><td><strong>P/T</strong> (Émaciation aiguë)</td><td>${zLabel(zWfH)}</td><td>${classifyZ(zWfH,'Émaciation')}</td></tr>
+    ${ageMonths!==null?`<tr><td><strong>P/A</strong> (Insuff. pondérale)</td><td>${zLabel(zWfA)}</td><td>${classifyZ(zWfA,'Pondérale')}</td></tr>
+    <tr><td><strong>T/A</strong> (Retard chronique)</td><td>${zLabel(zHfA)}</td><td>${classifyZ(zHfA,'Chronique')}</td></tr>`:''}
+    <tr><td><strong>PB</strong></td><td colspan="2">${muacBadge(muac)}</td></tr>
+    <tr><td><strong>Œdèmes</strong></td><td colspan="2">${oedema?`<span class="badge badge-red">Présents ${'+'
+      .repeat(oedemaLevel)} — MAS directe</span>`:'<span class="badge badge-green">Absents</span>'}</td></tr>
+  </table>`;
+
+  // Courbe de croissance
+  html+=`<div class="section-title">📈 Courbe de croissance — Position de l'enfant</div>
+  <div class="chart-container"><canvas id="growthChart"></canvas></div>
+  <div id="growthChartNote" style="font-size:0.78rem;color:var(--gray);text-align:center;margin-top:3px">
+    Position du point par rapport aux courbes OMS -2 ET et -3 ET (P/A) — saisir l'âge pour afficher la courbe P/A</div>`;
+
+  if(globalClass==='mas'){
+    html+=`<div class="section-title">🏥 Comparaison clinique — Marasme vs Kwashiorkor</div>
+    <div style="overflow-x:auto"><table style="min-width:460px">
+      <tr><th>Critère</th><th>🦴 Marasme</th><th>💧 Kwashiorkor</th></tr>
+      <tr><td>Apparence</td><td>Très maigre, os saillants, visage vieillard, peau flasque</td><td>Gonflé (œdèmes), cheveux roux/cassants, peau écaillée</td></tr>
+      <tr><td>Appétit</td><td class="text-green">✅ Conservé → CRENAS possible</td><td class="text-red">❌ Absent (anorexie) → CRENI</td></tr>
+      <tr><td>Urgence</td><td>Hypoglycémie · Déshydratation</td><td>Insuff. hépatique · Infections</td></tr>
+      <tr><td>Lait F-75</td><td>130 ml/kg/j → F-100 rapide</td><td>100 ml/kg/j prolongé jusqu'à fonte œdèmes</td></tr>
+      <tr><td>Fer</td><td class="text-green">✅ Autorisé à J8+</td><td class="text-red">⛔ INTERDIT phase initiale — foie fragile</td></tr>
+      <tr><td>Guérison</td><td>Prise de poids régulière</td><td>Perte de poids initiale (fonte œdèmes) = bonne évolution</td></tr>
+    </table></div>`;
+
+    html+=`<div class="section-title">🚑 Checklist — Tri rapide CRENI</div>
+    <div class="alert alert-red mb8">⚠️ <strong>1 seul signe suffit → Hospitalisation immédiate</strong></div>
+    <div class="checklist-row"><span class="checklist-icon">🧪</span><span class="checklist-label">TESTER</span><span class="checklist-sign"><strong>Test d'appétit négatif</strong> — refuse l'ATPE sous observation</span></div>
+    <div class="checklist-row"><span class="checklist-icon">👁️</span><span class="checklist-label">OBSERVER</span><span class="checklist-sign"><strong>Léthargie</strong> — trop faible pour bouger</span></div>
+    <div class="checklist-row"><span class="checklist-icon">👀</span><span class="checklist-label">VOIR</span><span class="checklist-sign"><strong>Respiration rapide</strong> — côtes creusées</span></div>
+    <div class="checklist-row"><span class="checklist-icon">🤢</span><span class="checklist-label">VOIR</span><span class="checklist-sign"><strong>Vomissements répétés</strong></span></div>
+    <div class="checklist-row"><span class="checklist-icon">👋</span><span class="checklist-label">VOIR</span><span class="checklist-sign"><strong>Anémie</strong> — paumes/paupières blanches</span></div>
+    <div class="checklist-row"><span class="checklist-icon">🌡️</span><span class="checklist-label">TOUCHER</span><span class="checklist-sign"><strong>Température anormale</strong></span></div>
+    <div class="checklist-row"><span class="checklist-icon">⚡</span><span class="checklist-label">VÉRIFIER</span><span class="checklist-sign"><strong>Convulsions / yeux révulsés</strong></span></div>
+    <div class="checklist-row"><span class="checklist-icon">💧</span><span class="checklist-label">VÉRIFIER</span><span class="checklist-sign"><strong>Diarrhée abondante</strong></span></div>
+
+    <div class="section-title">📋 Admission et sortie OMS</div>
+    <div class="grid-2">
+      <div class="mini-card" style="background:var(--orange-light);border:1.5px solid var(--orange)"><div style="font-weight:700;color:var(--orange);margin-bottom:5px">🏠 CRENAS</div><div style="font-size:0.8rem">Z P/T &lt; −3 ou PB &lt; 115 ou Œdèmes (+/++)<br><strong>+ Test d'appétit réussi</strong><br>+ Enfant alerte, sans complication</div></div>
+      <div class="mini-card" style="background:var(--red-light);border:1.5px solid var(--red)"><div style="font-weight:700;color:var(--red);margin-bottom:5px">🏥 CRENI</div><div style="font-size:0.8rem">Œdèmes (+++) ou Échec test appétit<br>Fièvre · vomissements · léthargie · choc<br><strong>Décision médicale immédiate</strong></div></div>
+    </div>
+    <div class="alert alert-blue mt6">🧪 <strong>Test d'appétit :</strong> ¼ sachet ATPE en 30 min sous observation. ✅ Réussite → CRENAS. ❌ Échec → CRENI.</div>
+    <div class="alert alert-green mt6">✅ <strong>Sortie (guérison) :</strong> Z P/T ≥ −2 ou PB ≥ 125 mm · Absence œdèmes ≥ 14 j · Enfant alerte</div>`;
+
+    const f75T=Math.round(130*weight),f75M12=Math.round(f75T/12),f100T=Math.round(150*weight),f100M8=Math.round(f100T/8);
+    const atpe=weight<3.5?1:weight<4?1.5:weight<5.5?2:weight<7?2.5:weight<8.5?3:weight<9.5?3.5:weight<10.5?4:weight<12?4.5:5;
+    const amoxDose=Math.round(weight*25),vitA=weight<8?'100 000':'200 000';
+
+    html+=`<div class="section-title">💊 A — Médicaments systématiques</div>
+    <table>
+      <tr><th>Médicament</th><th>Dose / ${weight}kg</th><th>Moment</th></tr>
+      <tr><td><strong>Amoxicilline</strong></td><td>${amoxDose}mg × 2/j — 7j</td><td>Jour 1</td></tr>
+      <tr><td><strong>Vitamine A</strong></td><td>${vitA} UI — dose unique</td><td>J1${clinicalType==='kwashiorkor'?' — <span class="text-red">⚠️ Reporter phase récup.</span>':''}</td></tr>
+      <tr><td><strong>Vaccin Rougeole</strong></td><td>Dose standard</td><td>J1 si >6 mois, non à jour</td></tr>
+      <tr><td><strong>Acide folique</strong></td><td>5 mg — dose unique</td><td>Jour 1</td></tr>
+      <tr><td><strong>Albendazole</strong></td><td>400 mg — dose unique</td><td>J7 si >12 mois</td></tr>
+      <tr><td class="text-red"><strong>Fer ⛔</strong></td><td colspan="2"><span class="text-red">INTERDIT phase initiale</span> — foie fragile. J8+ seulement. ATPE contient déjà la dose idéale.</td></tr>
+    </table>
+
+    <div class="section-title">🥛 B — Laits thérapeutiques F-75 / F-100</div>
+    <div class="grid-2">
+      <div class="mini-card" style="background:var(--yellow-light);border:1.5px solid var(--yellow)">
+        <div style="font-weight:700;color:var(--yellow);margin-bottom:4px">F-75 — Stabilisation J1–J7</div>
+        <div style="font-size:0.8rem">130 ml/kg/j = <strong>${f75T} ml/j</strong><br>12 repas → <strong>${f75M12} ml/repas</strong><br>${clinicalType==='kwashiorkor'?'<span class="text-red">⚠️ Kwashiorkor : 100 ml/kg/j</span>':'Nourrir toutes les 2h, même la nuit'}</div>
+      </div>
+      <div class="mini-card" style="background:var(--green-light);border:1.5px solid var(--green)">
+        <div style="font-weight:700;color:var(--green);margin-bottom:4px">F-100 — Récupération J8–J56</div>
+        <div style="font-size:0.8rem">150 ml/kg/j = <strong>${f100T} ml/j</strong><br>8 repas → <strong>${f100M8} ml/repas</strong><br>Objectif : >10g/kg/j de prise de poids</div>
+      </div>
+    </div>
+    <div class="alert alert-yellow mt6" style="font-size:0.8rem">Artisanal F-75 : 25g lait + 100g sucre + 30g huile + 6g CMV → 1L eau bouillie · F-100 : 80g lait + 50g sucre + 60g huile + 6g CMV → 1L</div>
+
+    <div class="section-title">📦 C — ATPE Plumpy'Nut — CRENAS</div>
+    <div class="alert alert-green mb8"><strong>Enfant ${weight}kg → ${atpe} sachet(s)/jour · ${Math.round(atpe*7)} sachets/semaine</strong><br><em style="font-size:0.78rem">Médicament — ne pas partager. Eau bouillie après chaque sachet. Test appétit à chaque visite.</em></div>
+    <table>
+      <tr><th>Poids</th><th>Sachets/j</th><th>Sachets/sem</th></tr>
+      <tr><td>3,5–3,9 kg</td><td>1,5</td><td>11</td></tr><tr><td>4,0–5,4 kg</td><td>2</td><td>14</td></tr>
+      <tr><td>5,5–6,9 kg</td><td>2,5</td><td>18</td></tr><tr><td>7,0–8,4 kg</td><td>3</td><td>21</td></tr>
+      <tr><td>8,5–9,4 kg</td><td>3,5</td><td>25</td></tr><tr><td>9,5–10,4 kg</td><td>4</td><td>28</td></tr>
+      <tr><td>10,5–11,9 kg</td><td>4,5</td><td>32</td></tr><tr><td>≥ 12 kg</td><td>5</td><td>35</td></tr>
+    </table>
+
+    <div class="section-title">🏠 D — Transfert CRENI → Domicile (5 critères)</div>
+    <div class="checklist-row"><span class="checklist-icon">✅</span><span class="checklist-sign">Test d'appétit réussi — mange ≥ ¾ sachet ATPE sous observation</span></div>
+    <div class="checklist-row"><span class="checklist-icon">✅</span><span class="checklist-sign">État clinique stable — sans fièvre, vomissements, respiration normale</span></div>
+    <div class="checklist-row"><span class="checklist-icon">✅</span><span class="checklist-sign">Fonte des œdèmes significative (si Kwashiorkor : +++ → + ou 0)</span></div>
+    <div class="checklist-row"><span class="checklist-icon">✅</span><span class="checklist-sign">Vaccin rougeole administré si >6 mois</span></div>
+    <div class="checklist-row"><span class="checklist-icon">✅</span><span class="checklist-sign">Accompagnant formé — administration ATPE + règles hygiène</span></div>
+    <div class="alert alert-green mt6" style="font-size:0.8rem">✅ <strong>Décharge définitive :</strong> Z P/T ≥ −2 ou PB ≥ 125 mm · Absence œdèmes ≥ 14j · 2 pesées consécutives confirmées · Durée min. 4 semaines<br>Non-répondant à 3–4 mois → rechercher TB, VIH, anémie sévère</div>
+
+    <div class="section-title">🚗 E — Transport vers l'hôpital</div>
+    <div class="grid-2">
+      <div class="mini-card" style="background:var(--orange-light);border:1.5px solid var(--orange)"><div style="font-weight:700;color:var(--orange);margin-bottom:4px">🍬 Hypoglycémie</div><div style="font-size:0.8rem">Si trajet >30 min : 1 c.à.c. sucre + 10 c.à.s. eau · quelques gorgées/15 min · allaitement continu</div></div>
+      <div class="mini-card" style="background:var(--blue-light);border:1.5px solid var(--blue)"><div style="font-weight:700;color:var(--blue);margin-bottom:4px">🤱 Hypothermie</div><div style="font-size:0.8rem">Méthode Kangourou peau contre peau · bonnet obligatoire · protéger du vent</div></div>
+    </div>
+    <div class="alert alert-red mt6" style="font-size:0.8rem">❌ Pas de SRO standard · Pas d'aspirine · Pas d'eau pure · Ne pas attendre le lendemain — risque décès nocturne +++</div>`;
+
+  }else if(globalClass==='mam'){
+    html+=`<div class="section-title">💊 Prise en charge MAM — Communautaire</div>
+    <table>
+      <tr><th>Produit</th><th>Dose / ${weight}kg</th><th>Durée</th></tr>
+      <tr><td><strong>Plumpy'Sup (RUSF/AAPE)</strong></td><td class="text-orange"><strong>1 sachet/jour</strong></td><td>8–12 semaines</td></tr>
+      <tr><td><strong>CSB++</strong> (si indisponible)</td><td>${Math.round(weight*200/1000*3*100)/100}g/j en 3 bols</td><td>8–12 semaines</td></tr>
+    </table>
+    <div class="alert alert-blue mt6">FARN : démonstrations culinaires · enrichissement local · 5 repas/jour · Suivi hebdomadaire</div>
+    <div class="alert alert-green mt6">✅ <strong>Sortie MAM :</strong> Z P/T ≥ −2 ou PB ≥ 125 mm · Durée min. 8 semaines</div>`;
+
+  }else if(globalClass==='chronic'){
+    html+=`<div class="section-title">📊 Prise en charge — Malnutrition Chronique</div>
+    <div class="alert alert-blue">Pas d'ATPE — prise en charge nutritionnelle éducative à long terme</div>
+    <table class="mt6">
+      <tr><th>Intervention</th><th>Détail</th></tr>
+      <tr><td>Diversification alimentaire</td><td>Bouillie enrichie 4 étoiles · 5 repas/j</td></tr>
+      <tr><td>Micronutriments</td><td>MNP · Fer + Zinc · Vitamine A semestrielle</td></tr>
+      <tr><td>WASH / Hygiène</td><td>Eau potable · Lavage mains · Latrines · Prévention diarrhées</td></tr>
+      <tr><td>Déparasitage</td><td>Albendazole 400mg/6 mois (si >12 mois)</td></tr>
+    </table>`;
+
+  }else{
+    html+=`<div class="alert alert-green mt6">✅ <strong>Suivi de routine :</strong> Pesée mensuelle · Vaccination à jour · Vitamine A semestrielle · Déparasitage · Conseils WASH</div>`;
+  }
+
+  // FICHE ÉDUCATION MÈRE
+  html+=getMothersSheet(d);
+
+  html+=`<button class="btn btn-blue mt6" onclick="window.print()">🖨️ Imprimer / Exporter PDF</button>`;
+  html+=`</div></div>`;
+
+  const rd=document.getElementById('results');rd.innerHTML=html;rd.classList.remove('hidden');
+  rd.scrollIntoView({behavior:'smooth',block:'start'});
+  setTimeout(()=>drawGrowthChart(d),300);
+}
+
+// ============================================================
+// COURBE DE CROISSANCE (P/A)
+// ============================================================
+function drawGrowthChart(d){
+  const {sex,ageMonths,weight,zWfA}=d;
+  if(ageMonths===null||ageMonths<0||ageMonths>59){
+    document.getElementById('growthChartNote').textContent='Saisir un âge (0–59 mois) pour afficher la courbe P/A.';return;
+  }
+  const wfaT=sex==='M'?wfaBoys:wfaGirls;
+  const labels=[],median=[],minus2=[],minus3=[];
+  for(let m=0;m<=59;m++){
+    const ref=wfaT[m];if(!ref)continue;
+    labels.push(m);
+    median.push(+ref.m.toFixed(2));
+    minus2.push(+(ref.m-2*ref.s).toFixed(2));
+    minus3.push(+(ref.m-3*ref.s).toFixed(2));
+  }
+  if(growthChartInst){growthChartInst.destroy();growthChartInst=null;}
+  const ctx=document.getElementById('growthChart').getContext('2d');
+  const dotColor=zWfA!==null&&zWfA<-3?'#c0392b':zWfA!==null&&zWfA<-2?'#e07b1a':'#1a7a4a';
+  growthChartInst=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Médiane OMS',data:median,borderColor:'#1a7a4a',backgroundColor:'transparent',borderWidth:1.5,pointRadius:0,tension:0.3},
+        {label:'-2 ET (MAM)',data:minus2,borderColor:'#e07b1a',backgroundColor:'rgba(224,123,26,0.07)',borderWidth:1.5,borderDash:[4,3],pointRadius:0,tension:0.3,fill:'-1'},
+        {label:'-3 ET (MAS)',data:minus3,borderColor:'#c0392b',backgroundColor:'rgba(192,57,43,0.08)',borderWidth:1.5,borderDash:[2,3],pointRadius:0,tension:0.3,fill:'origin'},
+        {label:'Enfant',data:labels.map(m=>m===Math.round(ageMonths)?weight:null),borderColor:dotColor,backgroundColor:dotColor,pointRadius:labels.map(m=>m===Math.round(ageMonths)?8:0),pointStyle:'circle',showLine:false}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:10},boxWidth:14}},tooltip:{mode:'index',intersect:false}},
+      scales:{
+        x:{title:{display:true,text:'Âge (mois)',font:{size:10}}},
+        y:{title:{display:true,text:'Poids (kg)',font:{size:10}}}
+      }
+    }
+  });
+  document.getElementById('growthChartNote').textContent=`Point ${sex==='M'?'♂':'♀'} à ${ageMonths} mois — ${weight} kg${zWfA!==null?' (Z P/A: '+zWfA.toFixed(2)+' ET)':''} — Courbe OMS P/A ${sex==='M'?'Garçons':'Filles'}`;
+}
+
+// ============================================================
+// FICHE ÉDUCATION MÈRE
+// ============================================================
+function getMothersSheet(d){
+  const {globalClass,weight}=d;
+  if(globalClass==='normal')return'';
+  const atpe=weight<3.5?1:weight<4?1.5:weight<5.5?2:weight<7?2.5:weight<8.5?3:weight<9.5?3.5:weight<10.5?4:weight<12?4.5:5;
+  const isMas=globalClass==='mas';
+  const product=isMas?`Plumpy'Nut (${atpe} sachet(s)/jour)`:`Plumpy'Sup (1 sachet/jour)`;
+  return `<div class="section-title">👩 Fiche Éducation Mère — À lire / montrer à la famille</div>
+  <div style="border:2px dashed var(--green);border-radius:8px;padding:12px;background:var(--green-light);font-size:0.84rem">
+    <div style="font-weight:700;color:var(--green);margin-bottom:8px;font-size:0.92rem">🌿 Comment prendre soin de votre enfant à la maison</div>
+    <div style="margin-bottom:6px">📦 <strong>Le médicament de votre enfant :</strong> ${product}<br>
+    <span style="color:var(--green)">✅ Comment donner :</span> Ouvrir le sachet et donner directement à l'enfant. Proposer de l'<strong>eau propre bouillie</strong> après chaque sachet. Ne pas mélanger avec d'autres aliments.</div>
+    <div style="margin-bottom:6px;color:var(--red)">⛔ <strong>NE JAMAIS partager le sachet</strong> avec les frères et sœurs ou d'autres personnes. Ce médicament est uniquement pour votre enfant malade.</div>
+    <div style="margin-bottom:6px">🍲 <strong>Continuez les repas normaux</strong> de la famille en plus du sachet : bouillie épaisse, légumes, poisson ou œuf si possible. Donnez <strong>5 repas par jour</strong>.</div>
+    <div style="margin-bottom:6px">📦 <strong>Conservation :</strong> Garder les sachets dans un endroit propre et sec, à l'abri de la chaleur et des animaux.</div>
+    <div style="margin-bottom:6px">🚨 <strong>Revenez IMMÉDIATEMENT au centre de santé si votre enfant :</strong><br>
+    — Refuse de manger le sachet · — A de la fièvre · — Vomit tout ce qu'il mange · — Est trop faible pour bouger · — A des convulsions · — Enfle (pieds, jambes, visage)</div>
+    <div>📅 <strong>Prochaine visite :</strong> Dans <strong>7 jours</strong>. Amenez votre enfant même s&#39;il semble aller mieux. Le médecin doit vérifier la prise de poids.</div>
+  </div>`;
+}
+
+// ============================================================
+// SUIVI OEDEMES
+// ============================================================
+function addOedemaVisit(){
+  const patient=document.getElementById('oePatient').value.trim();
+  const date=document.getElementById('oeDate').value;
+  const weight=parseFloat(document.getElementById('oeWeight').value)||null;
+  const grade=parseInt(document.getElementById('oeGrade').value);
+  const muac=parseFloat(document.getElementById('oeMuac').value)||null;
+  const note=document.getElementById('oeNote').value.trim();
+  if(!patient){alert('Saisissez le nom ou ID du patient.');return;}
+  if(!date){alert('Saisissez la date de visite.');return;}
+  if(!oedemaData[patient])oedemaData[patient]=[];
+  oedemaData[patient].push({date,grade,weight,muac,note});
+  oedemaData[patient].sort((a,b)=>a.date.localeCompare(b.date));
+  document.getElementById('oeDate').value='';
+  document.getElementById('oeWeight').value='';
+  document.getElementById('oeMuac').value='';
+  document.getElementById('oeNote').value='';
+  document.getElementById('oeGrade').value='1';
+  renderOedemaPatientList();
+  showOedemaTracker(patient);
+}
+
+function gradeLabel(g){
+  if(g===0)return'<span class="badge badge-green">0 — Absent</span>';
+  if(g===1)return'<span class="badge badge-yellow">+ Léger</span>';
+  if(g===2)return'<span class="badge badge-orange">++ Modéré</span>';
+  return'<span class="badge badge-red">+++ Sévère</span>';
+}
+function gradeTrend(curr,prev){
+  if(prev===undefined)return'';
+  if(curr<prev)return'<span class="text-green">▼ Régression</span>';
+  if(curr>prev)return'<span class="text-red">▲ Aggravation ⚠️</span>';
+  return'<span style="color:var(--gray)">→ Stable</span>';
+}
+
+function showOedemaTracker(patient){
+  const visits=oedemaData[patient];
+  if(!visits||!visits.length)return;
+  document.getElementById('oedemaTracker').classList.remove('hidden');
+  document.getElementById('oePatientName').textContent=patient;
+
+  const listEl=document.getElementById('oeVisitList');
+  let html='<div class="oedema-tracker"><div class="oedema-tracker-header">💧 Suivi — '+patient+' ('+visits.length+' visite(s))</div>';
+  visits.forEach((v,i)=>{
+    const prev=i>0?visits[i-1].grade:undefined;
+    const dateStr=new Date(v.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+    html+='<div class="oedema-visit-row">'
+      +'<span style="font-size:0.77rem;color:var(--gray);min-width:55px">V'+(i+1)+' — '+dateStr+'</span>'
+      +gradeLabel(v.grade)+' '+gradeTrend(v.grade,prev)
+      +(v.weight?'<span style="font-size:0.78rem;color:var(--gray)">'+v.weight+'kg</span>':'')
+      +(v.muac?'<span style="font-size:0.78rem;color:var(--gray)">PB:'+v.muac+'mm</span>':'')
+      +(v.note?'<span style="font-size:0.77rem;color:var(--gray);font-style:italic">'+v.note+'</span>':'')
+      +'<button data-patient="'+patient+'" data-idx="'+i+'" class="del-visit-btn" style="margin-left:auto;background:none;border:none;color:var(--red);cursor:pointer;font-size:0.9rem">✕</button>'
+      +'</div>';
+  });
+  html+='</div>';
+  listEl.innerHTML=html;
+
+  // Attach delete events via addEventListener (no inline onclick = no escaping issues)
+  listEl.querySelectorAll('.del-visit-btn').forEach(btn=>{
+    btn.addEventListener('click',function(){
+      deleteOedemaVisit(this.dataset.patient, parseInt(this.dataset.idx));
+    });
+  });
+
+  const alertEl=document.getElementById('oedemaStatusAlert');
+  const last=visits[visits.length-1];
+  const reversedIdx=visits.slice().reverse().findIndex(v=>v.grade>0);
+  const zeroStreak=reversedIdx===-1?visits.length:reversedIdx;
+  if(last.grade===0&&zeroStreak>=2){
+    const firstZeroVisit=visits[visits.length-zeroStreak];
+    const d1=new Date(firstZeroVisit.date+'T12:00:00');
+    const d2=new Date(last.date+'T12:00:00');
+    const daysDiff=Math.round((d2-d1)/(1000*60*60*24));
+    if(daysDiff>=14){
+      alertEl.innerHTML="<div class='alert alert-green'>✅ <strong>Critère de guérison atteint !</strong> Absence d'œdèmes depuis "+daysDiff+" jours (≥ 14 jours requis OMS). Vérifier Z P/T ≥ −2 et PB ≥ 125 mm avant décharge définitive.</div>";
+    }else{
+      alertEl.innerHTML="<div class='alert alert-blue'>⏳ <strong>Bonne évolution.</strong> Œdèmes absents depuis "+daysDiff+" jours. Il faut encore "+(14-daysDiff)+" jour(s) pour atteindre le critère OMS.</div>";
+    }
+  }else if(last.grade>0&&visits.length>1&&last.grade>visits[visits.length-2].grade){
+    alertEl.innerHTML="<div class='alert alert-red'>⚠️ <strong>Aggravation des œdèmes !</strong> Réévaluer le traitement — envisager transfert CRENI.</div>";
+  }else if(last.grade>0){
+    alertEl.innerHTML="<div class='alert alert-orange'>💧 <strong>Œdèmes présents ("+'+ '.repeat(last.grade)+").</strong> Continuer F-75 · Pas de fer · Perte de poids = fonte des œdèmes = bonne évolution.</div>";
+  }else{
+    alertEl.innerHTML='';
+  }
+
+  const labels=visits.map(v=>new Date(v.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'short'}));
+  const grades=visits.map(v=>v.grade);
+  const weights=visits.map(v=>v.weight);
+  if(oedemaChartInst)oedemaChartInst.destroy();
+  const ctx=document.getElementById('oedemaChart').getContext('2d');
+  const gradeColors={0:'rgba(26,122,74,0.75)',1:'rgba(212,172,13,0.75)',2:'rgba(224,123,26,0.75)',3:'rgba(192,57,43,0.75)'};
+  oedemaChartInst=new Chart(ctx,{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Grade œdèmes',data:grades,backgroundColor:grades.map(g=>gradeColors[g]),borderColor:grades.map(g=>gradeColors[g].replace('0.75','1')),borderWidth:2,yAxisID:'y'},
+      {label:'Poids (kg)',data:weights,type:'line',borderColor:'#1a5f8a',backgroundColor:'rgba(26,95,138,0.1)',yAxisID:'y2',tension:0.3,pointRadius:5,borderWidth:2,spanGaps:true}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{position:'top',labels:{font:{size:10}}},tooltip:{mode:'index',intersect:false}},
+      scales:{
+        y:{title:{display:true,text:'Grade',font:{size:10}},min:0,max:3,ticks:{stepSize:1,callback:v=>['Absent','+','++','+++'][v]||v},position:'left'},
+        y2:{title:{display:true,text:'Poids (kg)',font:{size:10}},position:'right',grid:{drawOnChartArea:false}}
+      }
+    }
+  });
+}
+
+function deleteOedemaVisit(patient,idx){
+  if(!confirm('Supprimer cette visite ?'))return;
+  oedemaData[patient].splice(idx,1);
+  if(!oedemaData[patient].length)delete oedemaData[patient];
+  renderOedemaPatientList();
+  if(oedemaData[patient]&&oedemaData[patient].length)showOedemaTracker(patient);
+  else document.getElementById('oedemaTracker').classList.add('hidden');
+}
+
+function renderOedemaPatientList(){
+  const el=document.getElementById('oePatientList');
+  const cnt=document.getElementById('oePatientCount');
+  const patients=Object.keys(oedemaData);
+  cnt.textContent=patients.length;
+  if(!patients.length){
+    el.innerHTML='<div style="text-align:center;color:var(--gray);padding:14px 0;font-size:0.84rem">Aucun patient enregistré.</div>';
+    return;
+  }
+  el.innerHTML='';
+  for(const p of patients){
+    const visits=oedemaData[p];
+    const last=visits[visits.length-1];
+    const dateStr=new Date(last.date+'T12:00:00').toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'});
+    const row=document.createElement('div');
+    row.style.cssText='display:flex;align-items:center;gap:10px;padding:8px 10px;border-bottom:1px solid var(--border);cursor:pointer;flex-wrap:wrap;background:var(--card)';
+    row.innerHTML='<strong style="min-width:80px">'+p+'</strong><span style="font-size:0.78rem;color:var(--gray)">'+visits.length+' visite(s) · Dernière: '+dateStr+'</span>'+gradeLabel(last.grade)+(last.weight?'<span style="font-size:0.78rem;color:var(--gray)">'+last.weight+'kg</span>':'');
+    row.addEventListener('click',function(){
+      document.getElementById('oePatient').value=p;
+      showOedemaTracker(p);
+    });
+    el.appendChild(row);
+  }
+}
+
+function clearOedemaHistory(){
+  if(!confirm('Effacer tout le suivi des œdèmes ?'))return;
+  oedemaData={};
+  document.getElementById('oedemaTracker').classList.add('hidden');
+  renderOedemaPatientList();
+}
+
+(function(){
+  const today=new Date().toISOString().split('T')[0];
+  const el=document.getElementById('oeDate');
+  if(el)el.value=today;
+})();
+</script>
+</body>
+</html>
